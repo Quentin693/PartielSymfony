@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EEMI Events{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --eemi-navy: #1a2639;
+            --eemi-navy-light: #2d3e50;
+            --eemi-pink: #ff6b9d;
+            --eemi-pink-light: #ff8bb4;
+            --eemi-yellow: #ffd93d;
+            --eemi-yellow-light: #ffe066;
+            --eemi-white: rgb(255, 255, 255);
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Navbar Style */
+        .navbar {
+            background: linear-gradient(135deg, var(--eemi-navy) 0%, var(--eemi-navy-light) 100%) !important;
+            box-shadow: 0 4px 20px rgba(26, 38, 57, 0.3);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+            transition: transform 0.3s ease;
+        }
+        
+        .navbar-brand:hover {
+            transform: scale(1.05);
+            color: var(--eemi-yellow) !important;
+        }
+        
+        .navbar-brand i {
+            color: var(--eemi-pink);
+            margin-right: 0.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            padding: 0.5rem 1rem !important;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 107, 157, 0.2);
+            color: var(--eemi-yellow) !important;
+            transform: translateY(-2px);
+        }
+        
+        .nav-link i {
+            margin-right: 0.3rem;
+        }
+        
+        /* Main Content */
+        main.container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            flex: 1;
+        }
+        
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(26, 38, 57, 0.2);
+        }
+        
+        .card-title {
+            color: var(--eemi-navy);
+            font-weight: 600;
+        }
+        
+        .card-footer {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-top: 2px solid var(--eemi-pink);
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--eemi-pink) 0%, var(--eemi-pink-light) 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+            background: linear-gradient(135deg, var(--eemi-pink-light) 0%, var(--eemi-pink) 100%);
+        }
+        
+        .btn-outline-primary {
+            color: var(--eemi-pink);
+            border: 2px solid var(--eemi-pink);
+            border-radius: 25px;
+            padding: 0.5rem 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--eemi-pink);
+            border-color: var(--eemi-pink);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--eemi-yellow) 0%, var(--eemi-yellow-light) 100%);
+            border: none;
+            border-radius: 25px;
+            color: var(--eemi-navy);
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 217, 61, 0.3);
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 217, 61, 0.4);
+            color: var(--eemi-navy);
+        }
+        
+        .btn-outline-warning {
+            color: var(--eemi-navy);
+            border: 2px solid var(--eemi-yellow);
+            border-radius: 25px;
+        }
+        
+        .btn-outline-warning:hover {
+            background: var(--eemi-yellow);
+            border-color: var(--eemi-yellow);
+            color: var(--eemi-navy);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #34ce57 100%);
+            border: none;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        /* Titles */
+        h1, h2, h3, h4, h5 {
+            color: var(--eemi-white);
+            font-weight: 700;
+        }
+        
+        h1 i, h2 i {
+            color: var(--eemi-pink);
+            margin-right: 0.5rem;
+        }
+        
+        /* Alerts */
+        .alert {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+        }
+        
+        .alert-danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+        }
+        
+        .alert-warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            color: #856404;
+        }
+        
+        .alert-info {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            color: #0c5460;
+        }
+        
+        /* Badges */
+        .badge {
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+        }
+        
+        .text-success {
+            color: #28a745 !important;
+            font-weight: 600;
+        }
+        
+        .text-danger {
+            color: var(--eemi-pink) !important;
+            font-weight: 600;
+        }
+        
+        /* List items */
+        .list-unstyled li {
+            padding: 0.5rem 0;
+            color: #495057;
+        }
+        
+        .list-unstyled li i {
+            color: var(--eemi-pink);
+            margin-right: 0.5rem;
+        }
+        
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--eemi-navy) 0%, var(--eemi-navy-light) 100%);
+            color: white;
+            border-top: 4px solid var(--eemi-pink);
+            box-shadow: 0 -4px 20px rgba(26, 38, 57, 0.2);
+            margin-top: auto;
+        }
+        
+        footer p {
+            margin: 0;
+            font-weight: 400;
+        }
+        
+        /* Modal de confirmation */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--eemi-pink) 0%, var(--eemi-pink-light) 100%);
+            color: white;
+            border: none;
+            padding: 1.5rem;
+        }
+        
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        
+        .modal-body {
+            padding: 2rem;
+        }
+        
+        .modal-footer {
+            border: none;
+            padding: 1.5rem;
+            background: #f8f9fa;
+        }
+        
+        .modal-backdrop.show {
+            opacity: 0.7;
+        }
+        
+        /* Forms */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--eemi-pink);
+            box-shadow: 0 0 0 0.2rem rgba(255, 107, 157, 0.25);
+        }
+        
+        .form-label {
+            color: var(--eemi-navy);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Card Header */
+        .card-header {
+            background: linear-gradient(135deg, var(--eemi-navy) 0%, var(--eemi-navy-light) 100%);
+            color: white;
+            border: none;
+            padding: 1.5rem;
+        }
+        
+        .card-header h4, .card-header h2 {
+            color: white;
+            margin: 0;
+        }
+        
+        .bg-primary {
+            background: linear-gradient(135deg, var(--eemi-navy) 0%, var(--eemi-navy-light) 100%) !important;
+        }
+        
+        .bg-warning {
+            background: linear-gradient(135deg, var(--eemi-yellow) 0%, var(--eemi-yellow-light) 100%) !important;
+        }
+        
+        /* Navbar Toggler */
+        .navbar-toggler {
+            border-color: var(--eemi-pink);
+        }
+        
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 157, 0.25);
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        main.container {
+            animation: fadeIn 0.6s ease-out;
+        }
+    </style>
+    {% block stylesheets %}{% endblock %}
+    </head>
+    <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{{ path('home') }}">
+                <i class="bi bi-calendar-event"></i> EEMI events
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('event_list') }}"><i class="bi bi-calendar-event"></i> Événements</a>
+                    </li>
+                    {% if is_granted('ROLE_USER') %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('reservation_list') }}">Mes réservations</a>
+                        </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if app.user %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_logout') }}">
+                                <i class="bi bi-box-arrow-right"></i> Déconnexion
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_login') }}">
+                                <i class="bi bi-box-arrow-in-right"></i> Connexion
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="text-center py-4 mt-5">
+        <div class="container">
+            <p>&copy; {{ 'now'|date('Y') }} EEMI Events - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fonction pour afficher une popup de confirmation de réservation
+        function showReservationModal(eventTitle, eventId, csrfToken) {
+            const modalHtml = `
+                <div class="modal fade" id="reservationModal" tabindex="-1" aria-labelledby="reservationModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="reservationModalLabel">
+                                    <i class="bi bi-calendar-check"></i> Confirmer la réservation
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="text-center">
+                                    <i class="bi bi-calendar-event" style="font-size: 4rem; color: var(--eemi-pink);"></i>
+                                    <h4 class="mt-3 mb-3" style="color: var(--eemi-navy);">${eventTitle}</h4>
+                                    <p class="text-muted">Êtes-vous sûr de vouloir réserver une place pour cet événement ?</p>
+                                    <div class="alert alert-info mt-3">
+                                        <i class="bi bi-info-circle"></i> Vous recevrez une confirmation après validation
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="bi bi-x-circle"></i> Annuler
+                                </button>
+                                <form method="post" action="/reservation/new/${eventId}" style="display: inline;">
+                                    <input type="hidden" name="_token" value="${csrfToken}">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i> Confirmer la réservation
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Supprimer l'ancien modal s'il existe
+            const oldModal = document.getElementById('reservationModal');
+            if (oldModal) {
+                oldModal.remove();
+            }
+            
+            // Ajouter le nouveau modal
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Afficher le modal
+            const modal = new bootstrap.Modal(document.getElementById('reservationModal'));
+            modal.show();
+            
+            // Nettoyer après fermeture
+            document.getElementById('reservationModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+            
+            return false;
+        }
+        
+        // Fonction pour afficher une popup de confirmation d'annulation
+        function showCancelModal(eventTitle, reservationId, csrfToken) {
+            const modalHtml = `
+                <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header bg-danger text-white">
+                                <h5 class="modal-title" id="cancelModalLabel">
+                                    <i class="bi bi-exclamation-triangle"></i> Annuler la réservation
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="text-center">
+                                    <i class="bi bi-calendar-x" style="font-size: 4rem; color: #dc3545;"></i>
+                                    <h4 class="mt-3 mb-3" style="color: var(--eemi-navy);">${eventTitle}</h4>
+                                    <p class="text-muted">Êtes-vous sûr de vouloir annuler votre réservation pour cet événement ?</p>
+                                    <div class="alert alert-warning mt-3">
+                                        <i class="bi bi-exclamation-triangle"></i> Cette action est irréversible
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="bi bi-arrow-left"></i> Retour
+                                </button>
+                                <form method="post" action="/reservation/${reservationId}/cancel" style="display: inline;">
+                                    <input type="hidden" name="_token" value="${csrfToken}">
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-trash"></i> Confirmer l'annulation
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Supprimer l'ancien modal s'il existe
+            const oldModal = document.getElementById('cancelModal');
+            if (oldModal) {
+                oldModal.remove();
+            }
+            
+            // Ajouter le nouveau modal
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Afficher le modal
+            const modal = new bootstrap.Modal(document.getElementById('cancelModal'));
+            modal.show();
+            
+            // Nettoyer après fermeture
+            document.getElementById('cancelModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+            
+            return false;
+        }
+    </script>
+    {% block javascripts %}{% endblock %}
+    </body>
+</html>

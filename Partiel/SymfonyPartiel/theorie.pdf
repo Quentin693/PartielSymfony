@@ -1,0 +1,266 @@
+Question 1:
+Symfony est un framexork du langage php basé sur le principe mvc (modèle view controller)
+Avantages:
+- Composants réutilisables et modulaires
+- Sécurité renforcée (Hash des mots de passe, CSRF, XSS)
+
+
+Question 2: 
+MVC (Modèle-Vue-Contrôleur) dans Symfony :
+- Modèle (Entity) : Représente les données et la logique métier
+- Vue (Twig) : Gère l'affichage et la présentation
+- Contrôleur : Fait le lien entre le modèle et la vue, traite les requêtes
+
+Exemple Entity (src/Entity/Article.php) :
+<?php
+namespace App\Entity;
+
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+class Article
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
+    private ?int $id = null;
+
+    #[ORM\Column(type: 'string', length: 255)]
+    private string $titre;
+
+    #[ORM\Column(type: 'text')]
+    private string $contenu;
+
+    // Getters et Setters
+    public function getId(): ?int { return $this->id; }
+    public function getTitre(): string { return $this->titre; }
+    public function setTitre(string $titre): self { $this->titre = $titre; return $this; }
+}
+
+Exemple Controller (src/Controller/ArticleController.php) :
+<?php
+namespace App\Controller;
+
+use App\Entity\Article;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+
+class ArticleController extends AbstractController
+{
+    #[Route('/article/{id}', name: 'article_show')]
+    public function show(Article $article): Response
+    {
+        return $this->render('article/show.html.twig', [
+            'article' => $article
+        ]);
+    }
+}
+
+Exemple Vue Twig (templates/article/show.html.twig) :
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ article.titre }}</title>
+</head>
+<body>
+    <h1>{{ article.titre }}</h1>
+    <p>{{ article.contenu }}</p>
+</body>
+</html>
+
+
+Question 3:
+Rôle d'une route :
+Une route dans Symfony fait le lien entre une URL et une méthode de contrôleur.
+Elle permet de définir quel code exécuter en fonction de l'URL demandée par l'utilisateur.
+
+Exemple de route dynamique avec {id} :
+
+<?php
+namespace App\Controller;
+
+use App\Entity\Produit;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+
+class ProduitController extends AbstractController
+{
+    #[Route('/produit/{id}', name: 'produit_show', methods: ['GET'])]
+    public function show(int $id): Response
+    {
+        // Le paramètre {id} dans l'URL est automatiquement passé à la méthode
+        // Exemple: /produit/5 → $id vaut 5
+        
+        return $this->render('produit/show.html.twig', [
+            'id' => $id
+        ]);
+    }
+}
+
+Explication :
+- URL : /produit/{id} → {id} est un paramètre dynamique
+- Nom de la route : 'produit_show' → utilisé pour générer des URLs
+- Méthode du contrôleur : show(int $id)
+- Exemple d'URL : /produit/42 injectera 42 dans le paramètre $id
+
+Pour générer l'URL dans Twig :
+<a href="{{ path('produit_show', {'id': 42}) }}">Voir le produit 42</a>
+
+
+Question 4:
+Principe d'héritage Twig :
+L'héritage Twig permet de créer un template parent (base) qui définit la structure 
+commune (HTML, header, footer) et des blocs que les templates enfants peuvent 
+surcharger avec leur propre contenu. Cela évite la duplication de code.
+
+Template parent (templates/base.html.twig) :
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Mon Site{% endblock %}</title>
+    {% block stylesheets %}
+        <link rel="stylesheet" href="/css/style.css">
+    {% endblock %}
+</head>
+<body>
+    <header>
+        <nav>Menu principal</nav>
+    </header>
+
+    <main>
+        {% block content %}
+            Contenu par défaut
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Mon Site</p>
+    </footer>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>
+
+Template enfant (templates/article/index.html.twig) :
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des articles{% endblock %}
+
+{% block content %}
+    <h1>Mes Articles</h1>
+    <ul>
+        {% for article in articles %}
+            <li>{{ article.titre }}</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
+
+Explication :
+- {% extends 'base.html.twig' %} : hérite du template parent
+- {% block title %} : surcharge le bloc title du parent
+- {% block content %} : surcharge le bloc content du parent
+- Les autres parties (header, footer, stylesheets) sont automatiquement héritées
+- Avantage : modification du header/footer dans un seul fichier (base.html.twig)
+
+
+Question 5:
+Doctrine ORM (Object-Relational Mapping) :
+Doctrine ORM est un outil qui permet de manipuler la base de données en utilisant 
+des objets PHP (Entity) au lieu d'écrire du SQL. Il fait le lien entre le code PHP 
+orienté objet et les tables de la base de données relationnelle.
+
+Avantages :
+- Pas besoin d'écrire de SQL manuellement
+- Les tables de la BDD sont représentées par des classes PHP
+- Facilite la maintenance et les modifications de structure
+
+Workflow : Entity → Migration → Migrate
+
+1. ENTITY - Créer/Modifier l'entité :
+On crée ou modifie une classe Entity avec les annotations Doctrine
+
+
+2. MIGRATION - Générer le fichier de migration :
+Commande : php bin/console make:migration
+
+Cette commande analyse les entities et génère un fichier de migration dans 
+migrations/VersionXXXXXX.php contenant le SQL nécessaire pour créer/modifier 
+les tables en base de données.
+
+3. MIGRATE (Exécution de la migration) :
+Commande : php bin/console doctrine:migrations:migrate
+→ Applique les migrations à la base de données
+→ Crée/modifie les tables selon les fichiers de migration
+→ Met à jour le schéma de la base de données
+
+Deux méthodes de Repository courantes :
+
+1. findOneBy() : Recherche une seule entité selon des critères
+2. findBy() : Récupère plusieurs entités selon des critères
+
+Question 6:
+À quoi sert le composant Security :
+Le composant Security de Symfony gère tout ce qui concerne la sécurité de l'application :
+- Connexion et déconnexion des utilisateurs
+- Gestion des mots de passe (hashage/vérification)
+- Protection des pages et des routes
+- Gestion des rôles et des permissions
+- Protection contre les attaques (CSRF, XSS)
+
+Différence entre AUTHENTIFICATION et AUTORISATION :
+
+1. AUTHENTIFICATION :
+→ C'est le processus de vérification de l'identité d'un utilisateur
+→ Question : "Qui êtes-vous ?"
+→ Exemple : Se connecter avec email/mot de passe
+→ Symfony vérifie si les identifiants sont corrects
+→ Une fois authentifié, l'utilisateur est "connecté"
+
+2. AUTORISATION :
+→ C'est le processus de vérification des permissions/droits d'accès
+→ Question : "Qu'avez-vous le droit de faire ?"
+→ Exemple : Vérifier si l'utilisateur a le rôle ROLE_ADMIN
+→ Symfony vérifie si l'utilisateur peut accéder à une ressource
+→ Se base sur les rôles (ROLE_USER, ROLE_ADMIN, etc.)
+
+Résumé :
+- Authentification = vérifier QUI vous êtes (login)
+- Autorisation = vérifier CE QUE vous pouvez faire (permissions)
+
+Exemple de zone protégée :
+
+1. Protection d'une route dans le contrôleur :
+
+<?php
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+class AdminController extends AbstractController
+{
+    // Zone protégée : accessible uniquement aux utilisateurs connectés
+    #[Route('/admin', name: 'admin_dashboard')]
+    #[IsGranted('ROLE_ADMIN')]
+    public function dashboard(): Response
+    {
+        // Seuls les utilisateurs avec ROLE_ADMIN peuvent accéder
+        return $this->render('admin/dashboard.html.twig');
+    }
+    
+    // Zone protégée : vérification dans le code
+    #[Route('/profile', name: 'user_profile')]
+    public function profile(): Response
+    {
+        // Vérifie si l'utilisateur est connecté
+        $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
+        
+        return $this->render('user/profile.html.twig');
+    }
+}
+

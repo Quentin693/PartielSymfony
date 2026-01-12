@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations - {{ parent() }}{% endblock %}
+
+{% block body %}
+<h1><i class="bi bi-calendar-check"></i> Mes réservations</h1>
+
+{% if reservations is empty %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Vous n'avez aucune réservation pour le moment.
+        <a href="{{ path('event_list') }}" class="alert-link">Consulter les événements disponibles</a>
+    </div>
+{% else %}
+    <div class="row">
+        {% for reservation in reservations %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ reservation.event.title }}</h5>
+                        <p class="card-text text-muted">{{ reservation.event.description|length > 80 ? reservation.event.description|slice(0, 80) ~ '...' : reservation.event.description }}</p>
+                        
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-calendar"></i> {{ reservation.event.date|date('d/m/Y à H:i') }}</li>
+                            <li><i class="bi bi-geo-alt"></i> {{ reservation.event.location }}</li>
+                            <li><i class="bi bi-clock"></i> Réservé le {{ reservation.createdAt|date('d/m/Y à H:i') }}</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ path('event_show', {id: reservation.event.id}) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i> Voir détails
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" 
+                                onclick="showCancelModal('{{ reservation.event.title|escape('js') }}', {{ reservation.id }}, '{{ csrf_token('cancel' ~ reservation.id) }}')">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </button>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
+
